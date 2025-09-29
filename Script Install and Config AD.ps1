@@ -87,62 +87,9 @@ if (-not (Test-Path "C:\Windows\NTDS")) {
     Write-Host "[!] Domaine déjà existant."
 }
 
-
-# CRÉATION DES UNITÉS D'ORGANISATION
-Write-Host "[+] Création des Unités d'Organisation..."
-foreach ($OU in $OUList) {
-    if (-not (Get-ADOrganizationalUnit -Filter "DistinguishedName -eq '$OU'" -ErrorAction SilentlyContinue)) {
-        New-ADOrganizationalUnit -Name (($OU -split ",")[0] -replace "OU=", "") -Path (($OU -replace "OU=[^,]+,", "") )
-        Write-Host "  -> OU créée : $OU"
-    } else {
-        Write-Host "  -> OU déjà existante : $OU"
-    }
-}
-
-# CRÉATION DES UTILISATEURS
-Write-Host "[+] Création des utilisateurs..."
-foreach ($User in $Utilisateurs) {
- if (-not (Get-ADUser -Filter "SamAccountName -eq '$User'" -ErrorAction SilentlyContinue)) {
-        $SecureUserPass = ConvertTo-SecureString $MotDePasseUtilisateur -AsPlainText -Force
-        New-ADUser -Name $User -AccountPassword $SecureUserPass -Enabled $true -Path "OU=utilisateurs,DC=monreseau,DC=local"
-        Write-Host "  -> Utilisateur créé : $User"
-    } else {
-        Write-Host "  -> Utilisateur déjà existant : $User"
-    }
-}
-
-# CRÉATION DU GROUPE
-Write-Host "[+] Création du groupe $Groupe..."
-if (-not (Get-ADGroup -Filter "Name -eq '$Groupe'" -ErrorAction SilentlyContinue)) {
-    New-ADGroup -Name $Groupe -GroupScope Global -Path "OU=groupes,DC=monreseau,DC=local"
-    Write-Host "  -> Groupe créé."
-} else {
-    Write-Host "  -> Groupe déjà existant."
-}
-
-# CRÉATION ET PARTAGE DU DOSSIER
-Write-Host "[+] Création et partage du dossier $SharedFolder..."
-if (-not (Test-Path $SharedFolder)) {
-    New-Item -Path $SharedFolder -ItemType Directory | Out-Null
-    Write-Host "  -> Dossier créé."
-} else {
-    Write-Host "  -> Dossier déjà existant."
-}
-
-# Création du partage SMB
-if (-not (Get-SmbShare -Name $ShareName -ErrorAction SilentlyContinue)) {
-    try {
-        New-SmbShare -Name $ShareName -Path $SharedFolder -FullAccess "Tout le monde"
-        Write-Host "  -> Partage SMB créé."
-    } catch {
-        Write-Host "  [ERREUR] Impossible de créer le partage : $_"
-    }
-} else {
-    Write-Host "  -> Partage SMB déjà existant."
-}
-
 # DÉSACTIVER LE PARE-FEU (pour test)
 Write-Host "[+] Désactivation du pare-feu pour les tests..."
 Set-NetFirewallProfile -Profile Domain,Public,Private -Enabled False
+
 
 Write-Host "[✓] Configuration terminée. Redémarre le serveur si nécessaire"
