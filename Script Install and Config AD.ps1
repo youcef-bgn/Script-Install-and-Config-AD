@@ -5,17 +5,10 @@ $Mask = "255.255.255.0" # A MODIFIER
 $Gateway = "10.0.2.2" # A MODIFIER
 $InterfaceAlias = "Ethernet" # A MODIFIER
 
-$NomMachine = "srv-script" # A MODIFIER
+$NomMachine = "srv-linux" # A MODIFIER
 $Domaine = "monreseau.local" # A MODIFIER
 $Netbios = "MONRESEAU" # A MODIFIER
 $MotDePasseAdmin = "motdepasse123" # A MODIFIER
-
-$OUList = @("OU=groupes,DC=monreseau,DC=local", "OU=utilisateurs,DC=monreseau,DC=local")
-$Utilisateurs = @("user_script_1", "user_script_2")
-$MotDePasseUtilisateur = "motdepasse123" # A MODIFIER
-$Groupe = "groupe_script" # A MODIFIER
-$SharedFolder = "C:\dossier_script" # A MODIFIER
-$ShareName = "dossier_script" # A MODIFIER
 
 #GESTION DU FICHIER FLAG
 $ScriptPath = $MyInvocation.MyCommand.Definition
@@ -93,3 +86,4 @@ Set-NetFirewallProfile -Profile Domain,Public,Private -Enabled False
 
 
 Write-Host "[✓] Configuration terminée. Redémarre le serveur si nécessaire"
+
